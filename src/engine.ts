@@ -37,10 +37,10 @@ const collectRows = (v:unknown, path=''): {rows:Row[];path:string}[] => {
 export function analyze(root:unknown):Analysis {
   const candidates=collectRows(root).sort((a,b)=>b.rows.length-a.rows.length);
   const selected=candidates[0] ?? {rows:[],path:''};
-  const rows=selected.rows.map(r=>flatten(r)); const all=rows.flatMap(r=>Object.entries(r).filter(([,v])=>v!==null&&v!==''));
+  const rows=selected.rows.slice(0,50_000).map(r=>flatten(r)); const all=rows.flatMap(r=>Object.entries(r).filter(([,v])=>v!==null&&v!==''));
   const paths=[...new Set(all.map(([k])=>k))];
   const fields=paths.map(path=>{const vals=rows.map(r=>r[path]).filter(v=>v!==undefined&&v!==null&&v!=='');return {path,count:vals.length,types:[...new Set(vals.map(v=>Array.isArray(v)?'array':typeof v))],kind:infer(path,vals)};}).sort((a,b)=>a.path.localeCompare(b.path));
-  const issues:Issue[]=[]; const seen=new Set<string>();let duplicates=0;
+  const issues:Issue[]=[]; if(selected.rows.length>rows.length)issues.push({level:'warning',title:'Record processing cap reached',detail:`Only the first ${rows.length.toLocaleString()} records were analyzed. Original JSON is preserved; narrow the input to analyze remaining records.`});const seen=new Set<string>();let duplicates=0;
   rows.forEach((r,i)=>{const normalized=Object.fromEntries(Object.entries(r).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,/date|filed|timestamp/i.test(k)&&parseDate(v)?parseDate(v)!.toISOString().slice(0,10):v]));const fingerprint=JSON.stringify(normalized); if(seen.has(fingerprint)){duplicates++;issues.push({level:'warning',title:'Duplicate record',detail:`Row ${i+1} matches an earlier record after normalizing recognized date formats.`});}else seen.add(fingerprint);});
   const missing=rows.reduce((n,r)=>n+paths.filter(p=>r[p]===undefined||r[p]===null||r[p]==='').length,0);
   if(missing) issues.push({level:'info',title:`${missing} missing values`,detail:'Some discovered fields are empty in one or more records. Original values are preserved.'});

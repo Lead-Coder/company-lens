@@ -24,6 +24,17 @@ Create a production bundle with `npm run build`; `npm run preview` serves that b
 - Supports search over loaded records and stays usable with valid but empty JSON, invalid input, or no recognizable record array. Files above 25 MB are declined in the browser to avoid freezing the page.
 - The sample contains synthetic company information. Its results are examples, not financial advice.
 
+## Advanced review features
+
+- Mapping suggestions show a confidence score and reason for each discovered path. You can correct mappings; the correction history is kept in browser storage per dataset fingerprint. The source JSON remains unchanged.
+- Health signals state each formula and include row and field evidence. They are descriptive calculations, not audit, credit, or solvency opinions. Chart provenance lists the fields and populated rows behind the visual.
+- Repeated financial periods with differing populated values are shown as revision candidates with before/after values. Chart recommendations explain whether a period field was found. Human review status is local and does not remove or rewrite a finding.
+- **Excel report** exports an Excel-readable workbook with filing and health sheets. **PDF summary** opens the browser print dialog; choose Save as PDF.
+- Drag and drop uploads are supported. Files are limited to 25 MB and 60 nesting levels; the original text is retained for source inspection. Browser ingestion runs locally. The server endpoint has separate payload/depth caps.
+- The versioned assistant API retrieves relevant source snippets and returns structured answers with citations. Citation row, field, and value tuples are checked against retrieved filing evidence; answers without verifiable grounding are replaced with a safe fallback. Prompt-injection-like content inside filings is treated as untrusted data.
+
+Run backend evidence checks with `python -m unittest discover -s backend/tests`. The frontend production check is `npm run build`.
+
 ## Architecture and limits
 
 `src/engine.ts` contains schema discovery, normalization, type inference, duplicate detection, date parsing, and validation. `src/App.tsx` provides the dashboard and file workflow. `src/styles.css` contains the responsive UI.
@@ -32,6 +43,6 @@ The Q&A uses the optional FastAPI `/api/ask` route when configured, and falls ba
 
 Deployment: build with `npm run build` and publish the generated `dist/` folder to a static host such as GitHub Pages, Netlify, or Cloudflare Pages. Configure the host to serve `index.html` for client-side routes. Add `public/filings.json` if you want the sample button available in the deployed app. For the optional API, run `pip install -r backend/requirements.txt` and `uvicorn main:app --app-dir backend --host 0.0.0.0 --port 8000`. Set `CORS_ORIGINS` to the deployed frontend origin and `VITE_API_URL` to the API origin before building the frontend.
 
-## Optional FastAPI integration
+## FastAPI integration
 
-The frontend deliberately does not require a backend for local ingestion. A server can be added behind `/api` for shared storage, larger files, authentication, or LLM calls. Do not expose model API keys in frontend environment variables. Deploy a backend separately (for example, on a free Python host) and configure an HTTPS API URL and CORS allowlist.
+The frontend does not require the backend for local ingestion. The included backend is used for the generated Q&A endpoint. Keep provider credentials on the server and configure an HTTPS API URL and CORS allowlist for separate hosting. The current backend uses bounded in-memory caching and concurrency, so shared multi-instance deployments should replace those with a shared cache and rate controls.

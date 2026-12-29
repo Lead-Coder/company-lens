@@ -231,6 +231,11 @@ That single user journey will tie all your features together and make the projec
 
 I can also help you create the complete project blueprint, including the folder structure, API specifications, AI prompts, data-cleaning rules and a detailed UI implementation plan.
 
+
+*PROMPT* : how to make the project so that it handles any type of json fields etc. 
+answer in short
+
+
 The best approach is to build a **schema-agnostic JSON processing engine** rather than hardcoding fields like `revenue`, `profit`, `directors`, etc.
 
 I recommend this architecture:
@@ -319,6 +324,9 @@ Ask it to:
 
 **My strongest recommendation:** Build a reusable JSON intelligence engine with a company-filings module on top of it. This way, your application can handle different JSON structures and future company datasets without rewriting the entire application.
 
+
+*PROMPT* : make a short prompt to give to an llm to guide the building of the project , give short concise prompt
+
 Build **CompanyLens – an AI-powered Company Financial Storytelling Platform** that converts company filing JSON data into an intuitive business dashboard.
 
 **Core requirements:**
@@ -335,6 +343,8 @@ Build **CompanyLens – an AI-powered Company Financial Storytelling Platform** 
 
 Prioritize accuracy, explainability, dynamic data handling, excellent UI/UX and production-quality code. Avoid hardcoded assumptions. Build incrementally, test each module and ensure the application is deployable on free hosting platforms.
 
+
+*PROMPT* : what are interesting architecture and design pattern practices that are followed in above project and what all should be added
 
 For CompanyLens, I'd recommend implementing some proper software architecture patterns rather than building everything inside a few large FastAPI routes. This will make the project more impressive from an architecture perspective and demonstrate engineering maturity.
 
@@ -523,7 +533,7 @@ These give you a strong combination of **software engineering, AI engineering, s
 
 
 
-Before presenting CompanyLens, there are some important technical concepts and design decisions you should understand. Evaluators may ask why you chose a particular architecture, how your system handles unfamiliar JSON, and whether the AI can be trusted with financial information.
+*PROMPT* : Before presenting CompanyLens, there are some important technical concepts and design decisions you should understand. Evaluators may ask why you chose a particular architecture, how your system handles unfamiliar JSON, and whether the AI can be trusted with financial information.
 
 Here are the most important things to prepare.
 
